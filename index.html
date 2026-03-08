@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Gift of Grace</title>
+    <style>
+        body {
+            background-color: #0d0d0d;
+            color: #ffb7c5;
+            margin: 0;
+            font-family: 'Times New Roman', serif;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        /* Cánh hoa rơi */
+        .petal {
+            position: absolute;
+            top: -20px;
+            background-color: #ffb7c5;
+            border-radius: 150% 0 150% 0;
+            opacity: 0.6;
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(110vh) translateX(100px) rotate(360deg); opacity: 0; }
+        }
+
+        #slide1, #slide2 { text-align: center; z-index: 10; transition: opacity 1s ease; }
+        #slide2 { display: none; opacity: 0; width: 90%; max-width: 550px; }
+
+        .symbol { color: #d4af37; font-size: 24px; margin-bottom: 20px; }
+        .sub-title { font-size: 14px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 10px; opacity: 0.8; }
+        .main-title { font-size: 3rem; font-style: italic; margin: 0; }
+        .desc { font-size: 14px; max-width: 400px; margin: 20px auto; line-height: 1.8; opacity: 0.7; }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 183, 197, 0.3);
+            border-radius: 15px;
+            padding: 50px 40px;
+            text-align: left;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .card-header { color: #d4af37; font-style: italic; font-size: 1.2rem; margin-bottom: 25px; display: block; }
+        .wish-content { font-size: 1.1rem; line-height: 1.8; color: #fce4ec; }
+        .signature { margin-top: 30px; font-style: italic; color: #ffb7c5; border-top: 1px solid rgba(255,183,197,0.2); padding-top: 20px; }
+
+        .btn {
+            background-color: #c5a059;
+            color: #000;
+            border: none;
+            padding: 12px 35px;
+            font-size: 12px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.4s;
+            text-transform: uppercase;
+        }
+        .btn:hover { background-color: #ffb7c5; transform: scale(1.05); }
+
+        /* Nút Loa */
+        #audio-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            display: none;
+        }
+        .mute-btn {
+            background: rgba(255, 183, 197, 0.2);
+            border: 1px solid #ffb7c5;
+            color: #ffb7c5;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        /* Ẩn Iframe nhưng vẫn giữ để phát nhạc */
+        #music-container {
+            position: absolute;
+            width: 0; height: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="music-container">
+        <iframe id="yt-player" 
+            src="https://www.youtube.com/embed/6aBnhxRvmok?enablejsapi=1&mute=1" 
+            allow="autoplay">
+        </iframe>
+    </div>
+
+    <div id="audio-controls">
+        <button class="mute-btn" onclick="toggleMute()" id="vol-icon">🔊</button>
+    </div>
+
+    <div id="leaf-container"></div>
+
+    <div id="slide1">
+        <div class="symbol">✧</div>
+        <div class="sub-title">Mừng Ngày Quốc Tế Phụ Nữ "muộn"</div>
+        <h1 class="main-title">The Gift from my Love to you, Chi</h1>
+        <p class="desc">Vui lòng đảm bảo thiết bị đã bật âm thanh trước khi mở nhé.</p>
+        <button class="btn" onclick="openGift()">Mở món quà</button>
+    </div>
+
+    <div id="slide2">
+        <div class="glass-card">
+            <span class="card-header">Thân gửi em,</span>
+            <div class="wish-content">
+                <b>Yêu Chi Nhất Trên Đời!</b><br><br>
+                Chúc cô bé của anh một ngày 9/3 thật hạnh phúc và quên hết những muộn phiền ở ngày trước đó nha.<br><br>
+                Cảm ơn em đã luôn vui vẻ giúp đỡ anh về mọi thứ, em như bông hoa vĩnh cửu trong tim anh.
+            </div>
+            <div class="signature">~ Anh yêu em nhiều lắm ~</div>
+        </div>
+        <center><button class="btn" onclick="location.reload()" style="background: none; border: 1px solid #c5a059; color: #c5a059; margin-top: 30px;">Xem lại</button></center>
+    </div>
+
+    <script>
+        // Sử dụng API YouTube để điều khiển âm lượng
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('yt-player', {
+                events: {
+                    'onReady': onPlayerReady
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            // Player đã sẵn sàng nhưng đang mute theo mặc định trình duyệt
+        }
+
+        function openGift() {
+            // Khi người dùng bấm nút, ta thực hiện: 
+            // 1. Play video 2. Unmute
+            if (player) {
+                player.playVideo();
+                player.unMute();
+                player.setVolume(100);
+            }
+
+            document.getElementById('audio-controls').style.display = 'block';
+            
+            const s1 = document.getElementById('slide1');
+            const s2 = document.getElementById('slide2');
+            s1.style.opacity = '0';
+            setTimeout(() => {
+                s1.style.display = 'none';
+                s2.style.display = 'block';
+                setTimeout(() => { s2.style.opacity = '1'; }, 50);
+            }, 1000);
+        }
+
+        function toggleMute() {
+            const icon = document.getElementById('vol-icon');
+            if (player.isMuted()) {
+                player.unMute();
+                icon.innerHTML = "🔊";
+            } else {
+                player.mute();
+                icon.innerHTML = "🔇";
+            }
+        }
+
+        function createPetals() {
+            const container = document.getElementById('leaf-container');
+            for (let i = 0; i < 50; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                petal.style.left = Math.random() * 100 + 'vw';
+                const size = Math.random() * 8 + 6 + 'px';
+                petal.style.width = size;
+                petal.style.height = (parseFloat(size) * 1.5) + 'px';
+                petal.style.animationDuration = Math.random() * 4 + 4 + 's';
+                petal.style.animationDelay = Math.random() * 8 + 's';
+                container.appendChild(petal);
+            }
+        }
+        createPetals();
+    </script>
+</body>
+</html>
